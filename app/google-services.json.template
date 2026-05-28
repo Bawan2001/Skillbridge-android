@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "1023652147551",
+    "project_id": "skillbridge-20c02",
+    "storage_bucket": "skillbridge-20c02.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1023652147551:android:953b4eb1de8cb4ed6586ea",
+        "android_client_info": {
+          "package_name": "com.skillbridge"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "YOUR_API_KEY_HERE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
