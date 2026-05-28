@@ -38,4 +38,4 @@ captures/
 .cxx/
 
 # Firebase
-.google-services.json
+app/google-services.json
