@@ -11,6 +11,16 @@
 - Image loading with Coil
 - Permissions handling via Accompanist
 
+## Firebase Configuration
+
+To prevent security leaks, the real `google-services.json` file is untracked by Git.
+To build and run the app locally:
+1. Copy the provided template:
+   ```bash
+   cp app/google-services.json.template app/google-services.json
+   ```
+2. Replace `"YOUR_API_KEY_HERE"` inside `app/google-services.json` with your real Firebase web API key (or download the full `google-services.json` file directly from your Firebase Console and place it in the `app/` directory).
+
 ## Building the Project
 ```bash
 # Clone the repo (once created)
