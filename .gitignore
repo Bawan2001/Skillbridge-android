@@ -1,0 +1,41 @@
+# .gitignore for Android/Kotlin project
+# Built application files
+*.apk
+*.ap_    
+*.aab
+*.aar
+*.dex
+
+# Gradle files
+.gradle
+build/
+*/build/
+/.gradle
+
+# Local configuration files
+local.properties
+.idea/
+*.iml
+*.iws
+*.ipr
+
+# Android Studio files
+*.iml
+*.hprof
+.DS_Store
+
+# Kotlin/Java caches
+*.class
+*.jar
+
+# Generated files
+src/main/**/*.class
+
+# Misc
+caches/
+captures/
+.externalNativeBuild/
+.cxx/
+
+# Firebase
+.google-services.json

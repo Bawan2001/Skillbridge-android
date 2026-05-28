@@ -1,0 +1,31 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    
+    // Helper to check authentication
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+    
+    // Helper to get user role from firestore
+    function getUserRole() {
+      return firestore.get(/databases/(default)/documents/users/$(request.auth.uid)).data.role;
+    }
+
+    // Profile Images
+    match /profile_images/{userId} {
+      allow read: if isAuthenticated();
+      allow write: if isAuthenticated() && request.auth.uid == userId;
+    }
+
+    // CV Uploads
+    match /cvs/{userId}/{fileName} {
+      allow read: if isAuthenticated() && (
+        request.auth.uid == userId || 
+        getUserRole() == 'company' || 
+        getUserRole() == 'admin'
+      );
+      allow write: if isAuthenticated() && request.auth.uid == userId;
+    }
+  }
+}

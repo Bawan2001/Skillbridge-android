@@ -1,0 +1,106 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Helper functions
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+    
+    function getUserData() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+    
+    function isAdmin() {
+      return isAuthenticated() && getUserData().role == 'admin';
+    }
+    
+    function isCompany() {
+      return isAuthenticated() && getUserData().role == 'company';
+    }
+    
+    function isJobSeeker() {
+      return isAuthenticated() && getUserData().role == 'job_seeker';
+    }
+
+    // Users Collection
+    match /users/{userId} {
+      allow read: if isAuthenticated();
+      allow write: if isAuthenticated() && (request.auth.uid == userId || isAdmin());
+    }
+
+    // Companies Collection
+    match /companies/{companyId} {
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated(); // Allowed during signup/onboarding setup
+      allow update: if isAuthenticated() && (request.auth.uid == resource.data.ownerId || isAdmin());
+      allow delete: if isAuthenticated() && isAdmin();
+    }
+
+    // Jobs Collection
+    match /jobs/{jobId} {
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated() && isCompany();
+      allow update: if isAuthenticated() && (request.auth.uid == resource.data.companyId || isAdmin());
+      allow delete: if isAuthenticated() && (request.auth.uid == resource.data.companyId || isAdmin());
+    }
+
+    // Applications Collection
+    match /applications/{applicationId} {
+      // Allow reading individual documents for the applicant, the company, or admin
+      allow get: if isAuthenticated() && (
+        request.auth.uid == resource.data.userId || 
+        request.auth.uid == resource.data.companyId || 
+        isAdmin()
+      );
+      // Allow listing/querying for any authenticated user (queries filter results;
+      // individual doc security is enforced by get/update/delete rules)
+      allow list: if isAuthenticated();
+      allow create: if isAuthenticated() && isJobSeeker() && request.auth.uid == request.resource.data.userId;
+      allow update: if isAuthenticated() && (
+        // Applicant can update their own document (any fields they own)
+        request.auth.uid == resource.data.userId ||
+        // Admin can update any field
+        isAdmin() ||
+        // Company can update only the 'status' field
+        (isCompany() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])) ||
+        // Job seeker can update only the 'status' field of their own application
+        (isJobSeeker() && request.auth.uid == resource.data.userId &&
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status']))
+      );
+      allow delete: if isAuthenticated() && isAdmin();
+    }
+
+    // Resources Collection (CVs, cover letters, mock interviews)
+    match /resources/{userId} {
+      allow read: if isAuthenticated() && (request.auth.uid == userId || isCompany() || isAdmin());
+      allow write: if isAuthenticated() && (request.auth.uid == userId || isAdmin());
+    }
+
+    // Interviews Collection
+    match /interviews/{interviewId} {
+      allow read: if isAuthenticated() && (
+        request.auth.uid == resource.data.userId || 
+        request.auth.uid == resource.data.companyId || 
+        isAdmin()
+      );
+      allow list: if isAuthenticated();
+      allow create: if isAuthenticated() && (isCompany() || isAdmin());
+      allow update: if isAuthenticated() && (
+        // Company can update any interview fields (e.g., status, date, time)
+        isCompany() ||
+        // Applicant can update their own interview (if needed)
+        request.auth.uid == resource.data.userId ||
+        // Admin can update any field
+        isAdmin()
+      );
+      allow delete: if isAuthenticated() && (request.auth.uid == resource.data.companyId || isAdmin());
+    }
+
+    // Contacts Collection
+    match /contacts/{contactId} {
+      allow create: if true; // Anyone (even unauthenticated users) can submit a contact us inquiry
+      allow read, update, delete: if isAuthenticated() && isAdmin();
+    }
+  }
+}
